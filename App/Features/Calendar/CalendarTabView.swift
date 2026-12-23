@@ -101,6 +101,14 @@ struct CalendarTabView: View {
                 if !detail.isEmpty || event.isOnline {
                     Text(subtitle(detail, online: event.isOnline)).font(.system(size: 13)).foregroundStyle(Tokens.secondaryText).lineLimit(1)
                 }
+                if event.joinURL != nil {
+                    Button { store.join(event) } label: {
+                        Text("calendar.join").font(.system(size: 13, weight: .semibold)).foregroundStyle(Tokens.text)
+                            .padding(.horizontal, 14).frame(height: 28)
+                            .background(Capsule().fill(Tokens.blue))
+                    }
+                    .buttonStyle(.plain)
+                }
             }
             .foregroundStyle(Tokens.text)
             .padding(.horizontal, 16)

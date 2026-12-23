@@ -1,5 +1,7 @@
 import Foundation
 
+public enum ServiceKind: String, Sendable, Equatable, CaseIterable { case gmail, slack, figma }
+
 /// What a closed-notch alert says. More cases arrive with later milestones.
 public enum AlertPayload: Equatable, Sendable {
     /// `offsetMinutes` is 180, 120, 60 or 0 (the call to prayer itself).
@@ -18,6 +20,10 @@ public enum AlertPayload: Equatable, Sendable {
     case claudeUsage(percent: Int)
     /// Something was copied. Only the kind (and a color's hex) is kept, never the content.
     case copied(kind: ClipKind, colorHex: String?)
+    /// New items waiting in a connected service (mail, chat, design comments).
+    case service(kind: ServiceKind, count: Int)
+    /// A meeting with a join link starts within a minute.
+    case meetingSoon(title: String, at: Date)
     /// Volume or brightness changed; `muted` only for volume.
     case level(kind: LevelKind, value: Double, muted: Bool)
 
@@ -32,6 +38,8 @@ public enum AlertPayload: Equatable, Sendable {
         case .claudeFinished, .claudeUsage: 5
         case .copied: 6
         case .level: 1
+        case .service: 5
+        case .meetingSoon: 4
         }
     }
 }

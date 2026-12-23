@@ -18,6 +18,8 @@ final class NotchState {
     private(set) var openSpec: NotchShapeSpec
     private(set) var contentVisible = false
     private(set) var groupOpacity: Double = 1
+    /// 0 closed, 1 open: glass, rim and shadow. Fades on its own timing so it never changes the shape's motion.
+    private(set) var chrome: Double = 0
 
     /// True while a menu or text field is active; the panel must not close.
     var isBusy = false
@@ -42,7 +44,7 @@ final class NotchState {
     /// Called when the current alert changes: the closed shape follows it.
     func alertChanged() {
         guard !isOpen else { return }
-        transition { self.spec = self.closedSpec }
+        transition(Tokens.spring) { self.spec = self.closedSpec }
     }
     /// The shape the panel will have once open on the current tab.
     var openTargetSpec: NotchShapeSpec { NotchSizing.open(home: tab == .home, screenWidth: screenWidth) }
@@ -65,27 +67,34 @@ final class NotchState {
         guard !isOpen else { return }
         tab = Preferences.defaultTab
         let target = NotchSizing.open(home: tab == .home, screenWidth: screenWidth)
-        transition {
+        transition(NotchAnimationStyle.current.open) {
             self.isOpen = true
             self.openSpec = target
             self.spec = target
             self.contentVisible = true
         }
+        setChrome(1)
     }
 
     func close() {
         guard isOpen else { return }
-        transition {
+        transition(NotchAnimationStyle.current.close) {
             self.isOpen = false
             self.contentVisible = false
             self.spec = self.closedSpec
         }
+        setChrome(0)
+    }
+
+    private func setChrome(_ value: Double) {
+        if reduceMotion { chrome = value; return }
+        withAnimation(value > 0 ? .easeOut(duration: 0.1) : .easeIn(duration: 0.16).delay(0.14)) { chrome = value }
     }
 
     func select(_ newTab: NotchTab) {
         guard newTab != tab else { return }
         let target = NotchSizing.open(home: newTab == .home, screenWidth: screenWidth)
-        transition {
+        transition(Tokens.spring) {
             self.tab = newTab
             self.openSpec = target
             if self.isOpen { self.spec = target }
@@ -94,7 +103,7 @@ final class NotchState {
 
     /// Spring for size and radius together. With Reduce Motion: no scaling,
     /// a 0.15 s cross-fade instead.
-    private func transition(_ changes: @escaping () -> Void) {
+    private func transition(_ animation: Animation, _ changes: @escaping () -> Void) {
         if reduceMotion {
             var transaction = Transaction()
             transaction.disablesAnimations = true
@@ -104,7 +113,7 @@ final class NotchState {
             }
             withAnimation(Tokens.reducedMotion) { groupOpacity = 1 }
         } else {
-            withAnimation(Tokens.spring, changes)
+            withAnimation(animation, changes)
         }
     }
 }

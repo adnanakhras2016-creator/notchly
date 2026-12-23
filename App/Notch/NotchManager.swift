@@ -27,6 +27,9 @@ final class NotchManager {
         TaskStore.shared.start()
         ClaudeStore.shared.start()
         LevelStore.shared.start()
+        CalendarStore.shared.start()
+        CalendarStore.shared.startMeetingWatch()
+        ServicesStore.shared.start()
         reconcile()
         FirstRunController.shared.showIfNeeded()
 
@@ -101,6 +104,17 @@ final class NotchManager {
             controllers[id] = nil
         }
         syncEscapeKey()
+    }
+
+    /// Settings: plays the chosen animation on the real notch, then closes it.
+    func previewOpenClose() {
+        let target = NSScreen.screens.first { NotchGeometry.hardwareNotch(for: $0) != nil } ?? NSScreen.main
+        guard let id = target?.displayID, let controller = controllers[id], !controller.isOpen else { return }
+        controller.open(byKeyboard: true)
+        Task { [weak controller] in
+            try? await Task.sleep(for: .milliseconds(1600))
+            controller?.close()
+        }
     }
 
     private func toggleOnPointerScreen() {

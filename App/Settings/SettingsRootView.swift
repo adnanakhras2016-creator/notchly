@@ -17,6 +17,16 @@ struct SettingsRootView: View {
                 PageContainer(page: page)
             }
         }
+        .overlay(alignment: .top) { WindowDragStrip().frame(height: 26) }
+        // Window buttons sit on the physical left, whatever the language.
+        .overlay(alignment: .top) {
+            HStack(spacing: 0) {
+                WindowButtons(window: window)
+                Spacer(minLength: 0)
+            }
+            .padding(.leading, 18).padding(.top, 12)
+            .environment(\.layoutDirection, .leftToRight)
+        }
         .frame(width: 960, height: 688)
         .clipShape(RoundedRectangle(cornerRadius: 30, style: .continuous))
         .overlay(
@@ -44,6 +54,7 @@ private struct PageContainer: View {
             case .alerts: AlertsPage()
             case .prayer: PrayerPage()
             case .tasks: TasksPage()
+            case .services: ServicesPage()
             case .claude: ClaudePage()
             case .clipboard: ClipboardPage()
             case .about: AboutPage()
@@ -60,8 +71,6 @@ private struct Sidebar: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            WindowButtons(window: window)
-                .padding(.top, 12)
             HStack(spacing: 10) {
                 Image(nsImage: NSApp.applicationIconImage)
                     .resizable()
@@ -77,7 +86,7 @@ private struct Sidebar: View {
                 }
                 Spacer(minLength: 0)
             }
-            .padding(.top, 10)
+            .padding(.top, 34)
             .padding(.bottom, 14)
 
             VStack(spacing: 4) {
@@ -126,11 +135,10 @@ private struct WindowButtons: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            // Right to left: close, minimize, then the inert zoom dot.
+            // Left to right: close, minimize, zoom (the window has one size, so zoom is inert).
             dot(Color(hex: 0xFF5F57), label: "window.close") { window.close() }
             dot(Color(hex: 0xFEBC2E), label: "window.minimize") { window.miniaturize(nil) }
             dot(Color(hex: 0x28C840), label: "window.zoom", enabled: false) {}
-            Spacer(minLength: 0)
         }
     }
 
@@ -141,5 +149,17 @@ private struct WindowButtons: View {
         .buttonStyle(.plain)
         .disabled(!enabled)
         .accessibilityLabel(Text(label))
+    }
+}
+
+/// The only part of the window that drags it.
+private struct WindowDragStrip: NSViewRepresentable {
+    func makeNSView(context: Context) -> NSView { DragView() }
+    func updateNSView(_ view: NSView, context: Context) {}
+
+    private final class DragView: NSView {
+        override var mouseDownCanMoveWindow: Bool { false }
+        override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+        override func mouseDown(with event: NSEvent) { window?.performDrag(with: event) }
     }
 }

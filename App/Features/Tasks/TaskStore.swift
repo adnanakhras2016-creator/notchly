@@ -47,6 +47,8 @@ final class TaskStore {
         case .todoist: Keychain.exists(TaskAccount.todoist)
         case .notion: Keychain.exists(TaskAccount.notion) && notionMapping != nil
         case .reminders: UserDefaults.standard.bool(forKey: Preferences.Key.tasksRemindersOn) && RemindersSource.authorized
+        case .trello: Keychain.exists(TaskAccount.trelloKey) && Keychain.exists(TaskAccount.trelloToken)
+        case .msTodo: Keychain.exists(TaskAccount.msRefresh)
         }
     }
 
@@ -58,6 +60,8 @@ final class TaskStore {
         case .todoist: return TodoistSource()
         case .notion: return notionMapping.map { NotionSource(mapping: $0) }
         case .reminders: return RemindersSource()
+        case .trello: return TrelloSource()
+        case .msTodo: return MicrosoftTodoSource()
         }
     }
 
@@ -77,6 +81,10 @@ final class TaskStore {
             Keychain.delete(TaskAccount.notion)
             UserDefaults.standard.removeObject(forKey: Preferences.Key.tasksNotionMapping)
         case .reminders: UserDefaults.standard.set(false, forKey: Preferences.Key.tasksRemindersOn)
+        case .trello:
+            Keychain.delete(TaskAccount.trelloKey); Keychain.delete(TaskAccount.trelloToken)
+        case .msTodo:
+            Keychain.delete(TaskAccount.msRefresh); MicrosoftAuth.forget()
         }
         changed()
     }

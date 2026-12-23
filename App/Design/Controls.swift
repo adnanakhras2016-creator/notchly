@@ -35,22 +35,26 @@ struct NotchSlider: View {
             let width = geo.size.width
             let travel = max(width - knob, 1)
             let fraction = (value - range.lowerBound) / (range.upperBound - range.lowerBound)
-            ZStack(alignment: .leading) {
+            let rtl = direction == .rightToLeft
+            // Drawn left to right on screen; in right-to-left the minimum sits on the right.
+            ZStack(alignment: rtl ? .trailing : .leading) {
                 Capsule().fill(Color.white.opacity(0.22)).frame(height: 4)
                 Capsule().fill(Tokens.blue).frame(width: fraction * travel + knob / 2, height: 4)
                 Circle()
                     .fill(.white)
                     .frame(width: knob, height: knob)
                     .shadow(color: .black.opacity(0.3), radius: 3, y: 1)
-                    .offset(x: fraction * travel)
+                    .offset(x: (rtl ? -1 : 1) * fraction * travel)
             }
+            .environment(\.layoutDirection, .leftToRight)
+            .animation(.easeOut(duration: 0.12), value: value)
             .frame(maxHeight: .infinity)
             .contentShape(Rectangle())
-            .gesture(DragGesture(minimumDistance: 0).onChanged { drag in
+            .highPriorityGesture(DragGesture(minimumDistance: 0).onChanged { drag in
                 update(travel: travel, width: width, locationX: drag.location.x)
             })
         }
-        .frame(width: 170, height: 28)
+        .frame(width: 190, height: 36)
         .accessibilityElement()
         .accessibilityValue(Text(verbatim: String(format: "%g", value)))
         .accessibilityAdjustableAction { direction in

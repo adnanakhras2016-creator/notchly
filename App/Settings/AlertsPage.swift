@@ -4,6 +4,7 @@ import NotchCore
 struct AlertsPage: View {
     @AppStorage(Preferences.Key.alertVolume) private var volume = true
     @AppStorage(Preferences.Key.alertBrightness) private var brightness = true
+    @AppStorage(Preferences.Key.alertBrightnessAuto) private var brightnessAuto = false
     @AppStorage(Preferences.Key.alertSongChange) private var songChange = true
     @AppStorage(Preferences.Key.alertCopy) private var copy = false
     @AppStorage(Preferences.Key.alertDuration) private var duration = Preferences.Default.alertDuration
@@ -20,6 +21,8 @@ struct AlertsPage: View {
                 ToggleRow(title: "alerts.volume", subtitle: "alerts.volume.hint", isOn: $volume)
                 RowDivider()
                 ToggleRow(title: "alerts.brightness", subtitle: "alerts.brightness.hint", isOn: $brightness)
+                RowDivider()
+                ToggleRow(title: "alerts.brightnessAuto", subtitle: "alerts.brightnessAuto.hint", isOn: $brightnessAuto)
                 RowDivider()
                 ToggleRow(title: "alerts.songChange", isOn: $songChange)
                 RowDivider()

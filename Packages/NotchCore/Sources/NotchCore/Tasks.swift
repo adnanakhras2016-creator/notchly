@@ -1,7 +1,7 @@
 import Foundation
 
 public enum TaskSourceID: String, Codable, Sendable, CaseIterable {
-    case todoist, notion, reminders
+    case todoist, notion, reminders, trello, msTodo
 }
 
 public enum TaskRange: String, Sendable, CaseIterable {

@@ -5,7 +5,7 @@ extension AlertItem {
     /// Reminders carry pips, so they get the wider shape.
     var liveSide: CGFloat {
         switch payload {
-        case .prayerReminder, .taskDue, .claudeWaiting, .claudeFinished, .level: return NotchSizing.wideLiveSide
+        case .prayerReminder, .taskDue, .claudeWaiting, .claudeFinished, .level, .meetingSoon: return NotchSizing.wideLiveSide
         case .musicPlaying:
             switch UserDefaults.standard.string(forKey: Preferences.Key.musicLook) ?? Preferences.Default.musicLook {
             case "title": return NotchSizing.wideLiveSide
@@ -52,6 +52,7 @@ struct ClosedAlertView: View {
             }
         case .level(let kind, let value, let muted):
             Image(systemName: levelSymbol(kind, value, muted)).foregroundStyle(Tokens.text)
+                .environment(\.layoutDirection, kind == .volume ? .leftToRight : AppLanguage.direction)
         case .copied(let kind, let hex):
             if kind == .color, let hex, let color = Color(clipHex: hex) {
                 RoundedRectangle(cornerRadius: 4, style: .continuous).fill(color).frame(width: 16, height: 16)
@@ -60,6 +61,13 @@ struct ClosedAlertView: View {
             }
         case .claudeUsage:
             Image(systemName: "gauge.with.dots.needle.67percent").foregroundStyle(Tokens.orange)
+        case .service(let kind, _):
+            Image(systemName: kind.symbol).foregroundStyle(Tokens.text)
+        case .meetingSoon(let title, _):
+            HStack(spacing: 6) {
+                Text(verbatim: title).foregroundStyle(Tokens.text)
+                Image(systemName: "video.fill").foregroundStyle(Tokens.blue)
+            }
         case .prayerReminder(let prayer, _), .prayerNear(let prayer, _):
             HStack(spacing: 6) {
                 Text(LocalizedStringKey(name(prayer))).foregroundStyle(Tokens.text)
@@ -99,6 +107,10 @@ struct ClosedAlertView: View {
             Text(failed ? "claude.alert.failed" : "claude.alert.done").foregroundStyle(failed ? Tokens.red : Tokens.green)
         case .claudeUsage(let percent):
             Text("claude.alert.usage \(percent)").foregroundStyle(Tokens.orange)
+        case .service(_, let count):
+            Text("service.alert.count \(count)").foregroundStyle(Tokens.orange)
+        case .meetingSoon:
+            Text("meeting.alert.now").foregroundStyle(Tokens.blue)
         case .prayerReminder(_, let offset):
             HStack(spacing: 6) {
                 Text(LocalizedStringKey(reminderKey(offset)))
@@ -150,4 +162,15 @@ struct ClosedAlertView: View {
         default: "prayer.adhanNow"
         }
     }
+}
+
+extension ServiceKind {
+    var symbol: String {
+        switch self {
+        case .gmail: "envelope.fill"
+        case .slack: "bubble.left.and.bubble.right.fill"
+        case .figma: "pencil.and.outline"
+        }
+    }
+    var titleKey: LocalizedStringKey { LocalizedStringKey("service." + rawValue) }
 }

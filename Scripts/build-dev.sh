@@ -74,5 +74,7 @@ rm -rf "$ICONSET" && mkdir -p "$ICONSET"
 cp App/Resources/Assets.xcassets/AppIcon.appiconset/icon_*.png "$ICONSET/"
 iconutil -c icns "$ICONSET" -o "$OUT/Contents/Resources/AppIcon.icns"
 
-codesign --force --deep --sign - --entitlements Config/App.entitlements "$OUT" >/dev/null 2>&1
+# A fixed requirement (not the changing code hash) keeps the Accessibility permission and
+# Keychain access valid across rebuilds.
+codesign --force --deep --sign - -r="designated => identifier \"${BUNDLE_ID}\"" --entitlements Config/App.entitlements "$OUT" >/dev/null 2>&1
 echo "$OUT"

@@ -35,6 +35,7 @@ struct GeneralPage: View {
                     PillOption(value: $0.rawValue, title: $0.titleKey)
                 })
             }
+            AnimationSection()
             SettingsSection(title: "general.section.appearance") {
                 SliderRow(title: "general.transparency", value: $transparency, range: 0...1, step: 0.05) {
                     Text("general.percent \(Int((transparency * 100).rounded()))")

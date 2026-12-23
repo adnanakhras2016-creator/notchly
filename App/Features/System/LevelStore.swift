@@ -20,7 +20,7 @@ final class LevelStore {
         lastShown[.brightness] = brightness.level()
         lastMuted = volume.muted
         tap = MediaKeyTap { [weak self] key, isDown, fine in self?.key(key, isDown: isDown, fine: fine) ?? false }
-        timer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { [weak self] _ in
+        timer = Timer.scheduledTimer(withTimeInterval: 0.25, repeats: true) { [weak self] _ in
             Task { @MainActor in self?.tick() }
         }
         syncTap()
@@ -30,15 +30,17 @@ final class LevelStore {
 
     private var counter = 0
     private func tick() {
-        // Brightness has no change notification: read it twice a second, and
+        // Brightness has no change notification: read it four times a second (this also catches automatic changes), and
         // only when its indicator is on.
         if UserDefaults.standard.bool(forKey: Preferences.Key.alertBrightness), let value = brightness.level(),
-           abs(value - (lastShown[.brightness] ?? value)) > 0.004 {
+           abs(value - (lastShown[.brightness] ?? value)) > 0.002 {
             lastShown[.brightness] = value
-            show(.brightness, value: value, muted: false)
+            // With the key tap running, a change we did not make is automatic; hide it unless asked.
+            let auto = tap?.isRunning == true && !UserDefaults.standard.bool(forKey: Preferences.Key.alertBrightnessAuto)
+            if !auto { show(.brightness, value: value, muted: false) }
         }
         counter += 1
-        if counter % 6 == 0 { syncTap() }
+        if counter % 12 == 0 { syncTap() }
     }
 
     /// The tap runs only while the setting is on and the permission is granted.

@@ -17,6 +17,10 @@ struct TasksPage: View {
                 RowDivider()
                 SourceRow(id: .reminders, letter: "ت", hint: "tasks.reminders.hint")
                 RowDivider()
+                SourceRow(id: .trello, letter: "Tr", hint: "tasks.trello.hint")
+                RowDivider()
+                SourceRow(id: .msTodo, letter: "M", hint: "tasks.msTodo.hint")
+                RowDivider()
                 SourceRow(id: nil, letter: "G", hint: nil)
             }
             SettingsSection(title: "tasks.section.display") {
@@ -28,6 +32,7 @@ struct TasksPage: View {
                     PillOption(value: "todoist", title: "Todoist"),
                     PillOption(value: "notion", title: "Notion"),
                     PillOption(value: "reminders", title: "tasks.reminders"),
+                    PillOption(value: "msTodo", title: "Microsoft To Do"),
                 ])
                 RowDivider()
                 ToggleRow(title: "tasks.showCompleted", isOn: $showCompleted)
@@ -90,6 +95,8 @@ private struct SourceRow: View {
             switch id {
             case .todoist: TodoistSheet()
             case .notion: NotionSheet()
+            case .trello: TrelloSheet()
+            case .msTodo: MicrosoftSheet()
             default: EmptyView()
             }
         }
@@ -267,6 +274,91 @@ private struct NotionSheet: View {
                 mapping = (existing?.dataSourceID == found.id ? existing : nil) ?? NotionParser.guess(dataSourceID: found.id, schema: found.schema)
                 if mapping == nil { error = .failed; schema = nil }
             } catch { self.error = error as? TaskSourceError ?? .failed }
+            busy = false
+        }
+    }
+}
+
+private struct TrelloSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    @State private var key = ""
+    @State private var token = ""
+    @State private var error: TaskSourceError?
+    @State private var busy = false
+
+    var body: some View {
+        SheetFrame(title: "tasks.trello.sheet.title") {
+            Text("tasks.trello.sheet.hint").font(.system(size: 13)).foregroundStyle(Tokens.secondaryText)
+            Button("tasks.trello.open") { if let url = URL(string: "https://trello.com/app-key") { NSWorkspace.shared.open(url) } }
+            TextField("tasks.trello.key", text: $key).textFieldStyle(.roundedBorder)
+            SecureField("tasks.token", text: $token).textFieldStyle(.roundedBorder)
+            if let text = errorText(error) { Text(text).font(.system(size: 13)).foregroundStyle(Tokens.orange) }
+            HStack {
+                PillButton(title: "tasks.connect", kind: .primary, action: save).disabled(key.isEmpty || token.isEmpty || busy)
+                PillButton(title: "common.cancel") { dismiss() }
+            }
+        }
+    }
+
+    private func save() {
+        let k = key.trimmingCharacters(in: .whitespacesAndNewlines), t = token.trimmingCharacters(in: .whitespacesAndNewlines)
+        busy = true
+        Task {
+            do {
+                try await TrelloSource.verify(key: k, token: t)
+                Keychain.write(k, account: TaskAccount.trelloKey)
+                Keychain.write(t, account: TaskAccount.trelloToken)
+                TaskStore.shared.changed()
+                dismiss()
+            } catch { self.error = error as? TaskSourceError ?? .failed }
+            busy = false
+        }
+    }
+}
+
+private struct MicrosoftSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    @State private var client = Keychain.read(TaskAccount.msClient) ?? ""
+    @State private var code: MicrosoftAuth.DeviceCode?
+    @State private var error: TaskSourceError?
+    @State private var busy = false
+    @State private var waiting: Task<Void, Never>?
+
+    var body: some View {
+        SheetFrame(title: "tasks.ms.sheet.title") {
+            if let code {
+                Text("tasks.ms.sheet.code").font(.system(size: 13)).foregroundStyle(Tokens.secondaryText)
+                Text(verbatim: code.userCode).font(.system(size: 28, weight: .bold, design: .monospaced)).textSelection(.enabled)
+                PillButton(title: "tasks.ms.openPage", kind: .primary) {
+                    if let url = URL(string: code.url) { NSWorkspace.shared.open(url) }
+                }
+                ProgressView().controlSize(.small)
+            } else {
+                Text("tasks.ms.sheet.hint").font(.system(size: 13)).foregroundStyle(Tokens.secondaryText)
+                TextField("tasks.ms.client", text: $client).textFieldStyle(.roundedBorder)
+            }
+            if let text = errorText(error) { Text(text).font(.system(size: 13)).foregroundStyle(Tokens.orange) }
+            HStack {
+                if code == nil {
+                    PillButton(title: "tasks.connect", kind: .primary, action: begin).disabled(client.isEmpty || busy)
+                }
+                PillButton(title: "common.cancel") { waiting?.cancel(); dismiss() }
+            }
+        }
+    }
+
+    private func begin() {
+        let id = client.trimmingCharacters(in: .whitespacesAndNewlines)
+        busy = true; error = nil
+        waiting = Task {
+            do {
+                let started = try await MicrosoftAuth.begin(clientID: id)
+                code = started
+                try await MicrosoftAuth.finish(started, clientID: id)
+                TaskStore.shared.changed()
+                dismiss()
+            } catch is CancellationError {
+            } catch { self.error = error as? TaskSourceError ?? .failed; code = nil }
             busy = false
         }
     }

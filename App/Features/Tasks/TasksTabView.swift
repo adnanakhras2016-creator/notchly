@@ -7,6 +7,8 @@ extension TaskSourceID {
         case .todoist: "Todoist"
         case .notion: "Notion"
         case .reminders: "tasks.reminders"
+        case .trello: "Trello"
+        case .msTodo: "Microsoft To Do"
         }
     }
     var plainName: String {
@@ -14,13 +16,19 @@ extension TaskSourceID {
         case .todoist: "Todoist"
         case .notion: "Notion"
         case .reminders: Formatting.string("tasks.reminders")
+        case .trello: "Trello"
+        case .msTodo: "Microsoft To Do"
         }
     }
+    /// Trello cards belong to a board and list, so new cards are made in Trello itself.
+    var canCreate: Bool { self != .trello }
     var dotColor: Color {
         switch self {
         case .todoist: Color(hex: 0xFF6B5E)
         case .notion: Color.white
         case .reminders: Tokens.blue
+        case .trello: Color(hex: 0x4C9AFF)
+        case .msTodo: Color(hex: 0x6C8CFF)
         }
     }
 }
@@ -255,7 +263,7 @@ private struct NewTaskForm: View {
                 .onSubmit(submit)
             HStack(spacing: 14) {
                 Picker("tasks.new.source", selection: $source) {
-                    ForEach(store.connected, id: \.self) { Text($0.displayName).tag($0) }
+                    ForEach(store.connected.filter(\.canCreate), id: \.self) { Text($0.displayName).tag($0) }
                 }
                 .labelsHidden().frame(width: 150)
                 Toggle("tasks.new.hasDate", isOn: $hasDate).toggleStyle(.switch)
@@ -276,7 +284,8 @@ private struct NewTaskForm: View {
         }
         .padding(.horizontal, 25).padding(.top, 20)
         .onAppear {
-            source = store.connected.contains(where: { $0.rawValue == preferred }) ? TaskSourceID(rawValue: preferred)! : (store.connected.first ?? .todoist)
+            let usable = store.connected.filter(\.canCreate)
+            source = usable.contains(where: { $0.rawValue == preferred }) ? TaskSourceID(rawValue: preferred)! : (usable.first ?? .todoist)
             state.isBusy = true
             state.onKeyboardRequest?(true)
             DispatchQueue.main.async { focused = true }

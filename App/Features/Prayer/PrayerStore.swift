@@ -135,7 +135,7 @@ final class PrayerStore {
         }
 
         let remaining = next.date.timeIntervalSince(now)
-        if remindersOn, remaining > 0, remaining <= 15 * 60 {
+        if remindersOn, defaults.bool(forKey: Preferences.Key.prayerNearAlert), remaining > 0, remaining <= 15 * 60 {
             center.post(AlertItem(id: "prayer.near", payload: .prayerNear(prayer: next.name, at: next.date), expiresAt: next.date))
         } else {
             center.remove(id: "prayer.near")

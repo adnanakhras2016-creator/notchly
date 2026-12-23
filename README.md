@@ -6,7 +6,7 @@
 
 **Music, prayer times, tasks and Claude, right in the MacBook notch.**
 
-[![Version](https://img.shields.io/badge/version-1.0.0-0A47EA)](https://github.com/adnanakhras2016-creator/notchly/releases)
+[![Version](https://img.shields.io/badge/version-1.1.0-0A47EA)](https://github.com/adnanakhras2016-creator/notchly/releases)
 [![macOS](https://img.shields.io/badge/macOS-14%2B-111111)](#requirements)
 [![Swift](https://img.shields.io/badge/Swift-SwiftUI%20%2B%20AppKit-FF6A2B)](https://www.swift.org)
 [![License](https://img.shields.io/badge/license-MIT-30D158)](LICENSE)

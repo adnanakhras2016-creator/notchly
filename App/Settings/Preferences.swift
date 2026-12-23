@@ -14,6 +14,9 @@ enum Preferences {
         static let shortcutLabel = "general.shortcut.label"
         static let defaultTab = "general.defaultTab"
         static let backgroundTransparency = "general.backgroundTransparency"
+        static let animationStyle = "general.animationStyle"
+        static let animationSpeed = "general.animationSpeed"
+        static let alertBrightnessAuto = "alerts.brightnessAuto"
         // Home
         static let homeLayout = "home.layout"
         // Music
@@ -27,6 +30,7 @@ enum Preferences {
         static let alertSongChange = "alerts.songChange"
         static let alertCopy = "alerts.copy"
         static let alertDuration = "alerts.duration"
+        static let meetingAlert = "calendar.meetingAlert"
         static let hideSystemIndicator = "alerts.hideSystemIndicator"
         static let alertSound = "alerts.sound"
         static let focusOnly = "alerts.focusOnly"
@@ -40,6 +44,7 @@ enum Preferences {
         static let prayerCity = "prayer.city"
         static let prayerMethod = "prayer.method"
         static let prayerRemindersOn = "prayer.remindersOn"
+        static let prayerNearAlert = "prayer.nearAlert"
         // Tasks
         static let tasksHomeCount = "tasks.homeCount"
         static let tasksNewSource = "tasks.newSource"
@@ -76,6 +81,8 @@ enum Preferences {
         static let shortcutLabel = "⌥ Space"
         static let defaultTab = "home"
         static let backgroundTransparency = 0.2
+        static let animationStyle = "smooth"
+        static let animationSpeed = 1.0
         static let homeLayout = ""
         static let musicLook = "coverAndWave"
         static let musicDuration = "always"
@@ -103,6 +110,9 @@ enum Preferences {
             Key.shortcutLabel: Default.shortcutLabel,
             Key.defaultTab: Default.defaultTab,
             Key.backgroundTransparency: Default.backgroundTransparency,
+            Key.animationStyle: Default.animationStyle,
+            Key.animationSpeed: Default.animationSpeed,
+            Key.alertBrightnessAuto: false,
             Key.homeLayout: Default.homeLayout,
             Key.musicLook: Default.musicLook,
             Key.musicDuration: Default.musicDuration,
@@ -113,6 +123,7 @@ enum Preferences {
             Key.alertSongChange: true,
             Key.alertCopy: false,
             Key.alertDuration: Default.alertDuration,
+            Key.meetingAlert: true,
             Key.hideSystemIndicator: true,
             Key.alertSound: false,
             Key.focusOnly: false,
@@ -125,6 +136,7 @@ enum Preferences {
             Key.prayerCity: Default.prayerCity,
             Key.prayerMethod: Default.prayerMethod,
             Key.prayerRemindersOn: true,
+            Key.prayerNearAlert: true,
             Key.tasksHomeCount: Default.tasksHomeCount,
             Key.tasksNewSource: Default.tasksNewSource,
             Key.tasksShowCompleted: true,

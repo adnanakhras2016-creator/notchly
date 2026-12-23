@@ -9,14 +9,13 @@ struct NotchRootView: View {
     var body: some View {
         let spec = state.spec
         let shape = NotchShape(width: spec.width, height: spec.height, radius: spec.radius, ear: spec.ear)
-        let chrome = state.isOpen ? 1.0 : 0.0
+        let chrome = state.chrome
 
         ZStack(alignment: .top) {
             // Base: pure black, merges with the hardware notch when closed.
             shape
                 .fill(Color.black)
                 .shadow(color: .black.opacity(0.5 * chrome), radius: 13, x: 0, y: 14)
-                .animation(chromeAnimation, value: state.isOpen)
 
             // Glass, rim and tint only while open. The blur view keeps one fixed
             // size (the open size) and only its mask animates, so the blur is
@@ -34,7 +33,6 @@ struct NotchRootView: View {
                 shape.stroke(rim, lineWidth: 1)
             }
             .opacity(chrome)
-            .animation(chromeAnimation, value: state.isOpen)
 
             if !state.isOpen, let alert = AlertCenter.shared.current {
                 ClosedAlertView(alert: alert, hardwareWidth: state.hardware.width)
@@ -44,10 +42,10 @@ struct NotchRootView: View {
 
             openContent
                 .frame(width: state.openSpec.width, height: state.openSpec.height, alignment: .top)
-                .clipShape(shape)
                 .opacity(state.contentVisible ? 1 : 0)
                 .animation(state.contentVisible ? Tokens.contentFadeIn : Tokens.contentFadeOut,
                            value: state.contentVisible)
+                .clipShape(shape)
                 .allowsHitTesting(state.isOpen)
         }
         .animation(.easeOut(duration: 0.2), value: AlertCenter.shared.current)
@@ -57,11 +55,6 @@ struct NotchRootView: View {
         .environment(\.layoutDirection, AppLanguage.direction)
         .environment(\.locale, AppLanguage.locale)
         .preferredColorScheme(.dark)
-    }
-
-    /// Glass appears at once on open and leaves after the shape has shrunk.
-    private var chromeAnimation: Animation {
-        state.isOpen ? .easeOut(duration: 0.1) : .easeIn(duration: 0.16).delay(0.14)
     }
 
     /// Black 94% at the top, 76% at 46 pt, 56% at the bottom.

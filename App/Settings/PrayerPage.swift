@@ -14,6 +14,7 @@ struct PrayerPage: View {
     @AppStorage(Preferences.Key.remind2h) private var remind2h = true
     @AppStorage(Preferences.Key.remind1h) private var remind1h = true
     @AppStorage(Preferences.Key.remindAdhan) private var remindAdhan = true
+    @AppStorage(Preferences.Key.prayerNearAlert) private var nearAlert = true
     @AppStorage(Preferences.Key.prayerSkip) private var skip = true
     @AppStorage(Preferences.Key.prayerSound) private var sound = Preferences.Default.sound
     @AppStorage(Preferences.Key.prayerCity) private var city = Preferences.Default.prayerCity
@@ -31,6 +32,8 @@ struct PrayerPage: View {
                 ToggleRow(title: "prayer.remind1h", isOn: $remind1h)
                 RowDivider()
                 ToggleRow(title: "prayer.remindAdhan", isOn: $remindAdhan)
+                RowDivider()
+                ToggleRow(title: "prayer.nearAlert", subtitle: "prayer.nearAlert.hint", isOn: $nearAlert)
             }
             SettingsSection {
                 ToggleRow(title: "prayer.skip", subtitle: "prayer.skip.hint", isOn: $skip)

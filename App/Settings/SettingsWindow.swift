@@ -10,11 +10,18 @@ final class SettingsWindow: NSWindow {
     override func cancelOperation(_ sender: Any?) { close() }
 }
 
+/// The first click on an inactive window reaches the control under it
+/// (sliders and toggles work at once).
+final class FirstMouseHostingView<Content: View>: NSHostingView<Content> {
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+}
+
 /// One settings window at most.
 @MainActor
 final class SettingsWindowController {
     static let shared = SettingsWindowController()
     private var window: SettingsWindow?
+    private var closeObserver: NSObjectProtocol?
 
     func show(page: SettingsPage? = nil) {
         if window == nil { window = makeWindow() }
@@ -23,6 +30,8 @@ final class SettingsWindowController {
             DispatchQueue.main.async { NotificationCenter.default.post(name: .openSettingsPage, object: page) }
         }
         if window.isMiniaturized { window.deminiaturize(nil) }
+        // While settings is open the app shows its icon in the Dock.
+        NSApp.setActivationPolicy(.regular)
         NSApp.activate(ignoringOtherApps: true)
         window.makeKeyAndOrderFront(nil)
     }
@@ -38,13 +47,16 @@ final class SettingsWindowController {
         window.isOpaque = false
         window.backgroundColor = .clear
         window.hasShadow = true
-        window.isMovableByWindowBackground = true
+        window.isMovableByWindowBackground = false   // only the top strip drags
         window.isReleasedWhenClosed = false
         window.level = .normal
-        let host = NSHostingView(rootView: SettingsRootView(window: window))
+        let host = FirstMouseHostingView(rootView: SettingsRootView(window: window))
         host.sizingOptions = []
         window.contentView = host
         window.center()
+        closeObserver = NotificationCenter.default.addObserver(forName: NSWindow.willCloseNotification, object: window, queue: .main) { _ in
+            MainActor.assumeIsolated { _ = NSApp.setActivationPolicy(.accessory) }
+        }
         return window
     }
 }

@@ -249,4 +249,8 @@ final class RemindersSource: TaskSource, @unchecked Sendable {
 enum TaskAccount {
     static let todoist = "todoist.token"
     static let notion = "notion.token"
+    static let trelloKey = "trello.key"
+    static let trelloToken = "trello.token"
+    static let msRefresh = "microsoft.refresh"
+    static let msClient = "microsoft.client"
 }
