@@ -17,6 +17,8 @@
 
 ![Notchly open on the desktop](docs/images/cover.png)
 
+![The home panel, open](docs/screenshots/notch-home.png)
+
 Notchly turns the notch into a small glass panel. Hover over it to see your day at a glance, then move away and it disappears. The interface is designed right-to-left, for Arabic first.
 
 ## Features
@@ -33,6 +35,22 @@ Notchly turns the notch into a small glass panel. Hover over it to see your day 
 ![Prayer, Claude, tasks and clipboard tabs](docs/images/tabs.png)
 
 ![Live states of the closed notch](docs/images/alerts.png)
+
+## Settings
+
+Screenshots of the real app.
+
+| **General** | **Home** |
+| --- | --- |
+| ![General](docs/screenshots/settings-general.png) | ![Home](docs/screenshots/settings-home.png) |
+| **Music** | **Alerts** |
+| ![Music](docs/screenshots/settings-music.png) | ![Alerts](docs/screenshots/settings-alerts.png) |
+| **Prayer** | **Tasks** |
+| ![Prayer](docs/screenshots/settings-prayer.png) | ![Tasks](docs/screenshots/settings-tasks.png) |
+| **Integrations** | **Claude** |
+| ![Integrations](docs/screenshots/settings-integrations.png) | ![Claude](docs/screenshots/settings-claude.png) |
+| **Clipboard** | **About** |
+| ![Clipboard](docs/screenshots/settings-clipboard.png) | ![About](docs/screenshots/settings-about.png) |
 
 ## Requirements
 

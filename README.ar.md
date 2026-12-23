@@ -12,6 +12,8 @@
 
 ![Notchly مفتوح على سطح المكتب](docs/images/cover.png)
 
+![لوحة الرئيسية مفتوحة](docs/screenshots/notch-home.png)
+
 <div dir="rtl">
 
 يحوّل Notchly النوتش إلى لوحة زجاجية صغيرة. مرّر المؤشر فوقه لترى يومك بنظرة واحدة، ثم أبعده فتختفي اللوحة. صُممت الواجهة من اليمين إلى اليسار، والعربية لغتها الأولى.
@@ -33,7 +35,21 @@
 
 ![حالات النوتش المغلق](docs/images/alerts.png)
 
-<div dir="rtl">
+## الإعدادات
+
+لقطات من التطبيق الفعلي.
+
+| **عام** | **الرئيسية** |
+| --- | --- |
+| ![عام](docs/screenshots/settings-general.png) | ![الرئيسية](docs/screenshots/settings-home.png) |
+| **الموسيقى** | **التنبيهات** |
+| ![الموسيقى](docs/screenshots/settings-music.png) | ![التنبيهات](docs/screenshots/settings-alerts.png) |
+| **الصلاة** | **المهام** |
+| ![الصلاة](docs/screenshots/settings-prayer.png) | ![المهام](docs/screenshots/settings-tasks.png) |
+| **الربط** | **Claude** |
+| ![الربط](docs/screenshots/settings-integrations.png) | ![Claude](docs/screenshots/settings-claude.png) |
+| **الحافظة** | **حول المشروع** |
+| ![الحافظة](docs/screenshots/settings-clipboard.png) | ![حول المشروع](docs/screenshots/settings-about.png) |
 
 ## المتطلبات
 
