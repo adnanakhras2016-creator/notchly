@@ -11,7 +11,7 @@
 [![Swift](https://img.shields.io/badge/Swift-SwiftUI%20%2B%20AppKit-FF6A2B)](https://www.swift.org)
 [![License](https://img.shields.io/badge/license-MIT-30D158)](LICENSE)
 
-[العربية](README.ar.md) · [Download](https://github.com/adnanakhras2016-creator/notchly/releases/latest) · [Report a bug](https://github.com/adnanakhras2016-creator/notchly/issues)
+[العربية](README.ar.md) · [Download](https://github.com/adnanakhras2016-creator/notchly/releases/latest) · [Report a bug](https://github.com/adnanakhras2016-creator/notchly/issues) · [Privacy](PRIVACY.md) · [Security](SECURITY.md)
 
 </div>
 

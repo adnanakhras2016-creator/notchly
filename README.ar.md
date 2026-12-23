@@ -6,7 +6,7 @@
 
 **الموسيقى ومواقيت الصلاة والمهام وClaude، في نوتش جهاز MacBook.**
 
-[English](README.md) · [التنزيل](https://github.com/adnanakhras2016-creator/notchly/releases/latest) · [الإبلاغ عن مشكلة](https://github.com/adnanakhras2016-creator/notchly/issues)
+[English](README.md) · [التنزيل](https://github.com/adnanakhras2016-creator/notchly/releases/latest) · [الإبلاغ عن مشكلة](https://github.com/adnanakhras2016-creator/notchly/issues) · [الخصوصية](PRIVACY.md) · [الأمان](SECURITY.md)
 
 </div>
 
