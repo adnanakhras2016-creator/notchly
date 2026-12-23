@@ -17,8 +17,6 @@
 
 ![Notchly open on the desktop](docs/images/cover.png)
 
-![The home panel, open](docs/screenshots/notch-home.png)
-
 Notchly turns the notch into a small glass panel. Hover over it to see your day at a glance, then move away and it disappears. The interface is designed right-to-left, for Arabic first.
 
 ## Features
